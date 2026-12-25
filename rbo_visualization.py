@@ -21,7 +21,7 @@ def build_curve(curve, selected_gamma) -> go.Figure:
     fig.add_trace(go.Scatter(x=g, y=[-r.cvar_change_pct for r in curve], mode="lines+markers", name="Nutzen: CVaR 95 % gesenkt",
                              line=dict(color=C.COLOR_ROBUST)))
     fig.add_vline(x=selected_gamma, line_dash="dot", line_color="rgba(120,120,120,0.8)")
-    fig.update_xaxes(title="Γ: so viele Standorte weichen gleichzeitig ab", tickvals=g, ticktext=[str(v) for v in g])
+    fig.update_xaxes(title="Γ: Budget der Unsicherheit", tickvals=g, ticktext=[str(v) for v in g])
     fig.update_yaxes(title="in % gegen den Mittelwertplan")
     return _fixed(fig, 340)
 

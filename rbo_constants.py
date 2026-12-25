@@ -61,7 +61,7 @@ PRESETS = {
     },
 }
 PRESET_HELP = {
-    "Standardfall (Voreinstellung)": "Höchstens zwei Standorte weichen gleichzeitig um 40 % ab, Kapazität frei, Umlagerung an.",
+    "Standardfall (Voreinstellung)": "Budget Γ = 2, etwa zwei Standorte ganz am Rand bei 40 % Abweichung; Kapazität frei, Umlagerung an.",
     "Alles gleichzeitig schlecht (Γ = 6)": "Alle sechs Standorte weichen zugleich um 40 % ab: der klassische Worst Case, teuer.",
     "Knappes Budget: Robust schadet": "Das Budget bindet: Robust verteilt nur um und ist im Mittel nicht besser als der Mittelwertplan.",
     "Ohne Umlagerung": "Keine Umlagerung: weniger Möglichkeiten nach der Realisierung, der robuste Plan verändert mehr.",

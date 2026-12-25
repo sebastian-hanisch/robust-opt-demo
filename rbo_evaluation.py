@@ -1,7 +1,7 @@
 """Kennzahlen: Mittelwertplan, robuster Plan und CVaR-Plan, ausgewertet auf einer Referenzverteilung; Preis der Robustheit über Γ.
 
 Die Referenzverteilung besteht aus REF_SCENARIOS gleich wahrscheinlichen lognormalen Szenarien (Streuung sigma). Die robuste Unsicherheitsmenge
-U(gamma, delta) ist eine Box um die mittlere Nachfrage mit höchstens gamma Standorten am Rand; wie viele Referenzszenarien in ihr liegen, ist die Bedeckung."""
+U(gamma, delta) ist eine Box um die mittlere Nachfrage mit Budget gamma auf der Summe der relativen Abweichungen; wie viele Referenzszenarien in ihr liegen, ist die Bedeckung."""
 
 from dataclasses import dataclass
 

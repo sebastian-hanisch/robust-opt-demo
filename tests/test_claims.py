@@ -5,6 +5,7 @@ import pytest
 
 import rbo_constants as C
 import rbo_evaluation as ev
+from rbo_robust import in_set
 
 
 @pytest.fixture(scope="module")
@@ -19,13 +20,32 @@ def test_default_robust_plan_pays_a_little_and_gains_in_the_tail(presets):
     assert -14.0 <= a.robust.cvar_change_pct <= -6.0
 
 
-def test_price_and_benefit_rise_with_gamma_and_the_price_rises_faster(presets):
+def test_price_and_benefit_rise_with_gamma(presets):
     curve = presets["Standardfall (Voreinstellung)"].curve
     means = [r.mean_change_pct for r in curve]
     cvars = [-r.cvar_change_pct for r in curve]
     assert means == sorted(means) and cvars == sorted(cvars)
     assert means[-1] > cvars[-1] * 0.9           # am Ende kostet die Absicherung im Mittel so viel, wie der Tail gewinnt
     assert 0.0 < cvars[2] / cvars[-1] < 0.6      # Γ = 2 holt weniger als 60 % des Nutzens
+
+
+def test_the_benefit_per_extra_mean_cost_falls_with_every_step(presets):
+    curve = presets["Standardfall (Voreinstellung)"].curve
+    ratios = [(a.cvar - b.cvar) / (b.mean - a.mean) for a, b in zip(curve, curve[1:])]
+    assert ratios == sorted(ratios, reverse=True)
+    assert 3.5 <= ratios[0] <= 4.5 and 1.0 <= ratios[-1] <= 1.25      # README: 4,0 beim ersten, 1,1 beim letzten Schritt
+
+
+def test_going_from_gamma_four_to_six_adds_about_one_point_of_coverage(presets):
+    curve = presets["Standardfall (Voreinstellung)"].curve
+    assert 0.0 < curve[6].coverage - curve[4].coverage < 0.02
+
+
+def test_the_set_allows_partial_deviations_at_more_than_gamma_locations():
+    mu = np.full(6, 100.0)
+    half_on_four = np.array([[120.0, 120.0, 80.0, 80.0, 100.0, 100.0]])       # 4 x halbe Abweichung = Budget 2
+    full_on_three = np.array([[140.0, 140.0, 140.0, 100.0, 100.0, 100.0]])    # Budget 3
+    assert in_set(half_on_four, mu, 0.4, 2)[0] and not in_set(full_on_three, mu, 0.4, 2)[0]
 
 
 def test_the_knee_sits_at_two_or_three(presets):

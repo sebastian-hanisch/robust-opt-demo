@@ -1,4 +1,7 @@
-"""Robuste Kapazitätsplanung mit Budget-Unsicherheit (Bertsimas/Sim) als ein LP über die Ecken der Unsicherheitsmenge.
+"""Robuste Kapazitätsplanung mit Budget-Unsicherheit als ein LP über die Ecken der Unsicherheitsmenge.
+
+Die Idee des Budgets stammt von Bertsimas/Sim (2004). Dort gilt es je Nebenbedingung für unsichere Koeffizienten (Lösung über Dualität),
+hier für den Nachfragevektor eines zweistufigen Problems (Lösung über Eckenaufzählung).
 
 Unsicherheitsmenge U(gamma, delta) = { D : |D_j - mu_j| <= delta mu_j,  sum_j |D_j - mu_j| / (delta mu_j) <= gamma }.
 Die Stufe-2-Kosten sind in D konvex, ihr Maximum über U liegt also an einer Ecke; für ganzzahliges gamma haben die Ecken höchstens gamma

@@ -40,7 +40,7 @@ st.title("🧱 Robust planen: Preis der Robustheit")
 st.markdown(
     """
 Die **robuste Optimierung** plant nicht auf Wahrscheinlichkeiten, sondern auf eine **Menge** möglicher Nachfragen: Jeder Standort darf um höchstens δ vom Mittel abweichen,
-und höchstens **Γ Standorte** tun das gleichzeitig. Der Plan ist dann für den schlimmsten Fall in dieser Menge optimal. Diese Demo fragt: **Was kostet diese Absicherung im Mittel,
+und die Abweichungen zusammen (in Anteilen von δ) dürfen höchstens **Γ** ergeben. Der Plan ist dann für den schlimmsten Fall in dieser Menge optimal. Diese Demo fragt: **Was kostet diese Absicherung im Mittel,
 was bringt sie im Tail, und wofür gilt die Garantie überhaupt?**
 
 Anders als die Fall-Demos zeigt sie **ein** Verfahren an einem wachsenden Beispiel, mit demselben Kapazitäts-Vehikel wie die
@@ -52,7 +52,7 @@ Anders als die Fall-Demos zeigt sie **ein** Verfahren an einem wachsenden Beispi
 with st.expander("💬 In einfachen Worten"):
     st.markdown(
         """
-Wer Kapazität vorhalten muss, bevor die Nachfrage bekannt ist, kennt oft keine verlässlichen Wahrscheinlichkeiten. Die **robuste Optimierung** plant dann für eine **Menge** möglicher Nachfragen: Jeder Standort darf um höchstens δ vom Mittel abweichen, und ein Budget Γ begrenzt, wie viele Standorte zugleich an ihre Grenze gehen. Der Plan ist für den schlimmsten Fall in dieser Menge am billigsten. Die Demo fragt, was diese Absicherung im Mittel kostet, was sie bei den teuersten Szenarien bringt und für wie viele Szenarien aus einer wirklichen Verteilung die Zusage überhaupt gilt. Der Haken: Die Zusage gilt nur in der Menge, und die Menge setzt der Planer. Es ist ein stark vereinfachtes Modell mit erfundenen Standorten und Preisen.
+Wer Kapazität vorhalten muss, bevor die Nachfrage bekannt ist, kennt oft keine verlässlichen Wahrscheinlichkeiten. Die **robuste Optimierung** plant dann für eine **Menge** möglicher Nachfragen: Jeder Standort darf um höchstens δ vom Mittel abweichen, und ein Budget Γ begrenzt die Abweichungen aller Standorte zusammen: Es reicht für Γ Standorte ganz an der Grenze oder für mehr Standorte mit kleineren Abweichungen. Der Plan ist für den schlimmsten Fall in dieser Menge am billigsten. Die Demo fragt, was diese Absicherung im Mittel kostet, was sie bei den teuersten Szenarien bringt und für wie viele Szenarien aus einer wirklichen Verteilung die Zusage überhaupt gilt. Der Haken: Die Zusage gilt nur in der Menge, und die Menge setzt der Planer. Es ist ein stark vereinfachtes Modell mit erfundenen Standorten und Preisen.
 
 [Ausführlich und verständlich erklärt, mit Fachteil](https://sebastianhanisch.net/robust-opt-erklaert.html)
         """
@@ -62,7 +62,7 @@ Wer Kapazität vorhalten muss, bevor die Nachfrage bekannt ist, kennt oft keine 
 with st.expander("So funktioniert die robuste Optimierung", expanded=True):
     st.markdown(
         """
-1. **Menge statt Verteilung:** Die Nachfrage jedes Standorts liegt in [(1 − δ) · Mittel, (1 + δ) · Mittel]. Höchstens **Γ** Standorte sind gleichzeitig am Rand (Budget der Unsicherheit).
+1. **Menge statt Verteilung:** Die Nachfrage jedes Standorts liegt in [(1 − δ) · Mittel, (1 + δ) · Mittel]. Die Abweichungen zusammen, in Anteilen von δ gezählt, ergeben höchstens **Γ** (Budget der Unsicherheit): Γ Standorte ganz am Rand oder mehr Standorte mit Teilabweichung.
 2. **Schlimmster Fall an den Ecken:** Die Kosten nach der Nachfrage sind in der Nachfrage konvex, ihr Maximum über die Menge liegt also an einer Ecke: Standorte am Rand oder im Mittel.
 3. **Als LP:** Eine Hilfsvariable t steht für die Kosten der teuersten Ecke; der Plan minimiert Vorhaltung plus t.
 4. **Prüfen:** der Plan auf 600 lognormalen Referenzszenarien, die **nicht** in der Menge sein müssen: Mittel, CVaR 95 % und wie viele Szenarien überhaupt in der Menge liegen.
@@ -84,8 +84,8 @@ init_session_state_defaults()
 with st.sidebar:
     st.header("⚙️ Einstellungen")
     st.markdown("**Unsicherheitsmenge**")
-    gamma = st.slider("Γ: gleichzeitig abweichende Standorte", *bounds("gamma_slider"), step=1, key="gamma_slider",
-                      help="0: nur der Mittelwert (Mittelwertplan). 6: alle Standorte zugleich am Rand (klassischer Worst Case).")
+    gamma = st.slider("Γ: Budget der Unsicherheit",*bounds("gamma_slider"), step=1, key="gamma_slider",
+                      help="Budget für die Summe der Abweichungen in Anteilen von δ. 0: nur der Mittelwert (Mittelwertplan). 6: alle Standorte zugleich am Rand (klassischer Worst Case).")
     delta = st.slider("δ: größte Abweichung je Standort", *bounds("delta_slider"), step=C.DELTA_STEP, key="delta_slider",
                       help="Wie weit ein Standort vom Mittel abweichen darf, als Anteil des Mittels.")
     st.markdown("**Wahre Nachfrage (zum Prüfen)**")
@@ -133,7 +133,7 @@ st.caption("Verteilung der Gesamtkosten über die 600 lognormalen Referenzszenar
 left, right = st.columns(2)
 with left:
     st.plotly_chart(build_curve(a.curve, settings.gamma), width="stretch", key="curve_chart")
-    st.caption("Preis und Nutzen je Γ gegen den Mittelwertplan, auf der Referenz. Der Nutzen wächst langsamer, als der Preis steigt.")
+    st.caption("Preis und Nutzen je Γ gegen den Mittelwertplan, auf der Referenz. In der Voreinstellung sinkt der Nutzen je Einheit Mehrkosten mit jedem Schritt.")
 with right:
     st.plotly_chart(build_coverage(a.curve, settings.gamma), width="stretch", key="coverage_chart")
     st.caption("Wie viele der lognormalen Referenzszenarien in der Unsicherheitsmenge liegen: nur dafür gilt die Garantie des robusten Plans.")
@@ -158,9 +158,13 @@ else:
 k = knee(a.curve)
 if k is not None:
     row_k, row_all = a.curve[k], a.curve[-1]
+    coverage_note = (
+        f" Von Γ = {k} auf Γ = {C.GAMMA_MAX} steigt der Anteil der Referenzszenarien in der Menge von {_de(100 * row_k.coverage, 0)} % auf {_de(100 * row_all.coverage, 0)} %."
+        if k < C.GAMMA_MAX else ""
+    )
     st.caption(
         f"**Der Knick:** Γ = {k} holt {_de(100 * row_k.cvar_change_pct / row_all.cvar_change_pct, 0)} % des Tail-Nutzens von Γ = {C.GAMMA_MAX} "
-        f"für {_de(100 * row_k.mean_change_pct / row_all.mean_change_pct, 0)} % der Mehrkosten. Größere Γ schützen vor Fällen, die kaum noch vorkommen."
+        f"für {_de(100 * row_k.mean_change_pct / row_all.mean_change_pct, 0)} % der Mehrkosten." + coverage_note
     )
 st.caption(
     f"Garantiert ist der schlimmste Fall **in der Menge**: Nur {_de(100 * rob.coverage, 0)} % der Referenzszenarien liegen darin. "
@@ -225,7 +229,7 @@ with st.expander("📐 Mathematische Formulierung"):
 | $\delta$, $\Gamma$ | größte relative Abweichung je Standort und Budget der Unsicherheit |
 | $U(\Gamma,\delta)$ | Menge der Nachfragen, die beide Grenzen einhalten |
 | $Q(x,D)$ | Kosten nach der Nachfrage (Umlagerung, Zukauf, Fehlmenge) |
-| $V$, $D_v$, $t$ | aufgezählte Ecken der Menge, ihre Nachfrage und die Hilfsvariable für die teuerste Ecke |
+| $V$, $D_v$, $t$ | aufgezählte Punkte der Menge (darunter alle Ecken), ihre Nachfrage und die Hilfsvariable für den teuersten davon |
 
 [Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/robust-opt-erklaert.html#fachleute)
         """
@@ -244,14 +248,15 @@ $$U(\Gamma,\delta)=\Big\{D:\; |D_j-\mu_j|\le \delta\mu_j\;\;\forall j,\;\; \sum_
 $$\min_{x\ge 0}\;\; c\,\mathbf 1^\top x+\max_{D\in U(\Gamma,\delta)} Q(x,D)$$
 
 **Lösung als LP.** $Q(x,\cdot)$ ist konvex, das Maximum über das Polytop $U$ liegt an einer Ecke. Für ganzzahliges $\Gamma$ haben die Ecken höchstens $\Gamma$ Koordinaten bei
-$\mu_j(1\pm\delta)$, die übrigen bei $\mu_j$. Mit der Menge $V$ dieser Ecken und einer Hilfsvariablen $t$:
+$\mu_j(1\pm\delta)$, die übrigen bei $\mu_j$. Die Demo zählt alle Punkte dieser Form auf; darunter sind alle Ecken. Mit der Menge $V$ dieser Punkte und einer Hilfsvariablen $t$:
 
 $$\min_{x,t}\;\; c\,\mathbf 1^\top x+t\qquad\text{u. d. N.}\qquad t\ge Q(x,D_v)\;\;\forall v\in V$$
 
-Jede Nebenbedingung enthält ein Stufe-2-LP mit eigenen Flüssen. Für $J=6$ Standorte hat $\Gamma=6$ genau $3^6=729$ Ecken, $\Gamma=2$ genau $1+12+60=73$.
+Jede Nebenbedingung enthält ein Stufe-2-LP mit eigenen Flüssen. Für $J=6$ Standorte sind das bei $\Gamma=6$ genau $3^6=729$ Punkte und bei $\Gamma=2$ genau $1+12+60=73$; echte Ecken der Menge sind davon $64$ bzw. $60$.
 
-**Literatur.** Bertsimas & Sim, *The Price of Robustness*, Operations Research 52(1), 2004, S. 35–53 (Budget der Unsicherheit, Wahrscheinlichkeitsgarantie je Nebenbedingung bei
-unabhängigen, symmetrischen Koeffizienten; hier nicht verwendet: Es wird die Menge selbst ausgewertet, nicht eine Wahrscheinlichkeitsschranke).
+**Literatur.** Bertsimas & Sim, *The Price of Robustness*, Operations Research 52(1), 2004, S. 35–53. Von dort stammt die Idee des Budgets. Dort hat jede Nebenbedingung eines linearen Programms ein eigenes Budget auf ihren unsicheren
+Koeffizienten, und die robuste Fassung entsteht über Dualität; hier liegt das Budget auf dem Nachfragevektor, das Problem ist zweistufig und wird über die Ecken gelöst. Ihre Wahrscheinlichkeitsgarantie (je Nebenbedingung, bei
+unabhängigen, symmetrisch verteilten Koeffizienten) wird hier nicht verwendet: Es wird die Menge selbst ausgewertet.
         """
     )
 
